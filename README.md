@@ -8,12 +8,18 @@
 
 ## 一、仓库里有什么
 
+### 1. Gemini 猫娘（独立桌面宠 + 33 条克隆语音）
 - **桌宠主体**：`main.js`、`index.html`、`preload.js`、`poses.json`、`启动Gemini猫娘.vbs`
 - **Antigravity 对话跟随钩子**：`hook.js`（配合 `~/.gemini/config/hooks.json` 的 `SessionStart` / `PreInvocation` 使用）
 - **台词与克隆语音（33 条）**：`lines.json` 与 `assets/voice/*.mp3`
-- **声音克隆与素材工具脚本**：
-  - `scripts/extract_bili_ref.ps1`：拉取 B 站视频最低码率画面（看内嵌字幕）+ 最高码率音频（转 32kHz 单声道 WAV）
-  - `scripts/batch_gpt_sovits.mjs`：调用本机 GPT-SoVITS v4 API 批量合成、转 64k 单声道 MP3、做音量和语速质检
+
+### 2. Claude 大小姐 / 小克（72 条克隆语音 + 合成脚本）
+- **台词与克隆语音（72 条）**：`claude-xiaoke/lines.json` 与 `claude-xiaoke/voice/*.mp3`
+- **批量克隆脚本**：`claude-xiaoke/batch_claude_xiaoke.mjs`（对应参考片段来自《小克你最好了》`BV1gMxz6hED3` 中 Claude 原声：「在走廊你的万圣节故事已经写完了，回去睡觉吧。」）
+
+### 3. 通用声音克隆与素材工具脚本
+- `scripts/extract_bili_ref.ps1`：拉取 B 站视频最低码率画面（看内嵌字幕）+ 最高码率音频（转 32kHz 单声道 WAV）
+- `scripts/batch_gpt_sovits.mjs`：调用本机 GPT-SoVITS v4 API 批量合成、转 64k 单声道 MP3、做音量和语速质检
 
 > 注：第三方画师立绘与原视频切出的参考音频 `ref.wav` 不在本仓库再分发。立绘素材可从 [DesktopGeminiGirl](https://github.com/LYW199911/DesktopGeminiGirl) 等开源项目获取，参考音频可用 `scripts/extract_bili_ref.ps1` 自行提取。
 
