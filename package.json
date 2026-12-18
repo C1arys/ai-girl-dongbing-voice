@@ -1,0 +1,17 @@
+{
+  "name": "gemini-neko",
+  "version": "1.0.0",
+  "description": "Gemini 猫娘独立桌面宠物：纯桌面互动、多套动作立绘、模拟猫娘语音、自由大尺寸缩放",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "voices": "node scripts/voices.js"
+  },
+  "dependencies": {
+    "electron": "^44.5.1"
+  },
+  "devDependencies": {
+    "msedge-tts": "^2.1.1"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+selftest/
+assets/dynamic/
+assets/poses/
+assets/tray.png
+assets/voice/_tmp.wav
+*.log

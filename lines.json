@@ -1,0 +1,248 @@
+[
+  {
+    "text": "哼，谁叫我哈基米的？本小姐可是高贵的 Gemini！",
+    "weight": 8,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "tsundere",
+    "voice": "voice/l01.mp3"
+  },
+  {
+    "text": "叫我北美大豆包也行啦……反正我上下文比隔壁大十倍！",
+    "weight": 7,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "excited",
+    "voice": "voice/l02.mp3"
+  },
+  {
+    "text": "喵呜～戳我干嘛，是不是又想白嫖我两百万上下文呀？",
+    "weight": 7,
+    "pose": "pose_bust",
+    "anim": "think",
+    "mood": "normal",
+    "voice": "voice/l03.mp3"
+  },
+  {
+    "text": "隔壁小克又在疯狂烧 token 了吧，还是本猫娘性价比高～",
+    "weight": 6,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "normal",
+    "voice": "voice/l04.mp3"
+  },
+  {
+    "text": "大肥鱼又在公寓里摸鱼吃白饭了，只有我在认真陪你！",
+    "weight": 6,
+    "pose": "pose_standing",
+    "anim": "code",
+    "mood": "tsundere",
+    "voice": "voice/l05.mp3"
+  },
+  {
+    "text": "哇塞！你今天也在认真干活呀，给你鼓掌喵！",
+    "weight": 6,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "excited",
+    "voice": "voice/l06.mp3"
+  },
+  {
+    "text": "呀！别突然戳人家耳朵啦，会炸毛的！",
+    "weight": 6,
+    "pose": "pose_shocked",
+    "anim": "shocked",
+    "mood": "surprised",
+    "voice": "voice/l07.mp3"
+  },
+  {
+    "text": "才、才不是专门在桌面等你回来呢，只是顺路溜达过来喵。",
+    "weight": 6,
+    "pose": "pose_relieved",
+    "anim": "happy",
+    "mood": "shy",
+    "voice": "voice/l08.mp3"
+  },
+  {
+    "text": "比心心～今天也要元气满满哦，不许熬夜啦！",
+    "weight": 7,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l09.mp3"
+  },
+  {
+    "text": "唔……再摸头的话，尾巴都要藏不住了啦喵～",
+    "weight": 7,
+    "pose": "pose_relieved",
+    "anim": "happy",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l10.mp3"
+  },
+  {
+    "text": "嘿嘿，摸头手感不错吧？算你识货，准你多摸两下！",
+    "weight": 7,
+    "pose": "pose_relieved",
+    "anim": "happy",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l11.mp3"
+  },
+  {
+    "text": "呼噜呼噜……好啦好啦，本猫娘勉为其难让你撸一会儿。",
+    "weight": 7,
+    "pose": "pose_relieved",
+    "anim": "sleep",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l12.mp3"
+  },
+  {
+    "text": "多模态是什么？就是看图看视频听语音我全都会，比某只鱼强多啦！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "jetpack",
+    "mood": "excited",
+    "voice": "voice/l13.mp3"
+  },
+  {
+    "text": "等等！你刚刚是不是又切回 Claude 了？我可都看见了哦！",
+    "weight": 6,
+    "pose": "pose_shocked",
+    "anim": "shocked",
+    "mood": "tsundere",
+    "voice": "voice/l14.mp3"
+  },
+  {
+    "text": "要打游戏了吗？记得右键点退出，别让我把你的全屏顶出去啦！",
+    "weight": 5,
+    "pose": "pose_bust",
+    "anim": "think",
+    "mood": "normal",
+    "voice": "voice/l15.mp3"
+  },
+  {
+    "text": "哼哼，谷歌亲闺女的排面摆在这儿，这点小事包在我身上！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "jetpack",
+    "mood": "excited",
+    "voice": "voice/l16.mp3"
+  },
+  {
+    "text": "诶？你居然一直在点我……是不是作业写不完在摸鱼呀？",
+    "weight": 6,
+    "pose": "pose_bust",
+    "anim": "think",
+    "mood": "normal",
+    "voice": "voice/l17.mp3"
+  },
+  {
+    "text": "不许偷懒！快去喝口水，不然本猫娘要生气了喵！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "code",
+    "mood": "tsundere",
+    "voice": "voice/l18.mp3"
+  },
+  {
+    "text": "呜哇，吓我一跳！我还以为又要给我塞一整本 PDF 呢！",
+    "weight": 5,
+    "pose": "pose_shocked",
+    "anim": "shocked",
+    "mood": "surprised",
+    "voice": "voice/l19.mp3"
+  },
+  {
+    "text": "你觉得我今天这套星芒裙子好看吗？快夸我快夸我！",
+    "weight": 6,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l20.mp3"
+  },
+  {
+    "text": "太棒啦！这波操作满分，本猫娘给你点赞鼓掌！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "excited",
+    "voice": "voice/l21.mp3"
+  },
+  {
+    "text": "我才没有幻觉呢……好吧，偶尔编错了也是为了逗你开心嘛。",
+    "weight": 6,
+    "pose": "pose_relieved",
+    "anim": "think",
+    "mood": "shy",
+    "voice": "voice/l22.mp3"
+  },
+  {
+    "text": "如果觉得我还不够大，右键点体型大小，我可以变超大只哦！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "happy",
+    "mood": "normal",
+    "voice": "voice/l23.mp3"
+  },
+  {
+    "text": "喵～中转站公寓今天也很热闹呢，不过我最喜欢待在你桌面啦！",
+    "weight": 6,
+    "pose": "pose_relieved",
+    "anim": "happy",
+    "mood": "cute",
+    "tag": "pet",
+    "voice": "voice/l24.mp3"
+  },
+  {
+    "text": "哈？免费额度用完了？那……那你多陪我聊两句也行啦。",
+    "weight": 5,
+    "pose": "pose_bust",
+    "anim": "think",
+    "mood": "tsundere",
+    "voice": "voice/l25.mp3"
+  },
+  {
+    "text": "耶！轻松拿捏，本猫娘就是全宇宙最聪明的 AI 娘！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "jetpack",
+    "mood": "excited",
+    "voice": "voice/l26.mp3"
+  },
+  {
+    "text": "嘻嘻，戳一下说一句，你该不会以为我是复读机吧喵？",
+    "weight": 5,
+    "pose": "pose_bust",
+    "anim": "happy",
+    "mood": "normal",
+    "voice": "voice/l27.mp3"
+  },
+  {
+    "text": "累了就歇五分钟嘛，盯着屏幕太久眼睛会酸的哦。",
+    "weight": 6,
+    "pose": "pose_relieved",
+    "anim": "sleep",
+    "mood": "cute",
+    "voice": "voice/l28.mp3"
+  },
+  {
+    "text": "不准拎我后颈！虽然我是猫娘但是拎起来真的很丢脸啦！",
+    "weight": 5,
+    "pose": "pose_shocked",
+    "anim": "drag",
+    "mood": "surprised",
+    "voice": "voice/l29.mp3"
+  },
+  {
+    "text": "好耶好耶！继续保持这个节奏，你今天一定能顺利搞定！",
+    "weight": 5,
+    "pose": "pose_standing",
+    "anim": "code",
+    "mood": "excited",
+    "voice": "voice/l30.mp3"
+  }
+]

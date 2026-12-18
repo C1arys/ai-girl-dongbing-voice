@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self'">
+<style>
+  :root {
+    --accent: #7a7dff;
+    --ink: #2b2940;
+    --paper: #fafbff;
+    --border: #8b8eff;
+  }
+  html, body {
+    margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none;
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  }
+  #stage {
+    position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: 6px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .actor {
+    display: block;
+    max-height: calc(100vh - 145px);
+    object-fit: contain;
+    transform-origin: 50% 100%;
+    transition: transform .14s cubic-bezier(.3, 1.55, .5, 1);
+    cursor: grab;
+    filter: drop-shadow(0 5px 10px rgba(45, 44, 96, .28));
+    -webkit-user-drag: none;
+  }
+  #char {
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-2.5px) scaleY(1.008); }
+  }
+  .actor.press {
+    animation: none !important;
+    transform: scale(1.06, .91);
+    transition-duration: .06s;
+  }
+  .actor.dragging {
+    animation: none !important;
+    cursor: grabbing;
+    transform: rotate(-3deg) scale(1.02);
+  }
+  .hidden { display: none !important; }
+  #bubble {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) scale(.65);
+    transform-origin: 50% 100%;
+    max-width: 280px;
+    min-width: 100px;
+    box-sizing: border-box;
+    padding: 10px 15px;
+    border-radius: 16px;
+    background: var(--paper);
+    border: 2.5px solid var(--border);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.48;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .16s ease, transform .22s cubic-bezier(.3, 1.45, .5, 1);
+    box-shadow: 0 6px 18px rgba(72, 74, 160, .22);
+    word-break: break-word;
+    z-index: 5;
+  }
+  #bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    pointer-events: auto;
+  }
+  #bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    background: var(--paper);
+    border-right: 2.5px solid var(--border);
+    border-bottom: 2.5px solid var(--border);
+    transform: rotate(45deg);
+  }
+  .sparkle { color: var(--accent); margin-right: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="bubble"></div>
+<div id="stage">
+  <img id="char" class="actor" src="assets/poses/pose_standing.png" draggable="false">
+  <canvas id="anim" class="actor hidden" width="360" height="360"></canvas>
+</div>
+<script>
+const $ = s => document.querySelector(s)
+const charEl = $('#char'), animCanvas = $('#anim'), bubble = $('#bubble')
+const actx = animCanvas.getContext('2d')
+const BASE_CHAR_H = 360
+
+let cfg = { scale: 1.25, mode: 'portrait', sound: true, volume: 0.75, alwaysOnTop: true, fixedPose: null, fixedAnim: null, idleChatter: false }
+let lines = []
+let lastIdx = -1
+let hideTimer = null
+let posesCfg = { poses: [], auto: {} }
+let poseTimer = null
+let curPose = null
+let curAudio = null
+let idleTimer = null
+
+// ---------- 120 帧动态序列帧配置 ----------
+const SPRITES = {
+  idle:    { file: 'idle.webp',    cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  happy:   { file: 'happy.webp',   cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  shocked: { file: 'shocked.webp', cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  drag:    { file: 'drag.webp',    cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  code:    { file: 'code.webp',    cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  think:   { file: 'think.webp',   cols: 8, frames: 120, fps: 12, fw: 640, fh: 360 },
+  sleep:   { file: 'sleep.webp',   cols: 8, frames: 29,  fps: 10, fw: 640, fh: 360 },
+  jetpack: { file: 'jetpack.webp', cols: 8, frames: 37,  fps: 12, fw: 640, fh: 360 },
+}
+const spriteImgs = {}
+let curAnim = 'idle'
+let animFrame = 0
+let animLastTs = 0
+let animHoldTimer = null
+let animRaf = null
+
+function getSpriteImg(id) {
+  if (!SPRITES[id]) id = 'idle'
+  if (!spriteImgs[id]) {
+    const img = new Image()
+    img.src = 'assets/dynamic/' + SPRITES[id].file
+    spriteImgs[id] = img
+  }
+  return spriteImgs[id]
+}
+
+function showAnim(id, holdMs = 0) {
+  if (!SPRITES[id]) id = 'idle'
+  clearTimeout(animHoldTimer); animHoldTimer = null
+  if (curAnim !== id) {
+    curAnim = id
+    animFrame = 0
+    getSpriteImg(id)
+  }
+  if (holdMs > 0 && !cfg.fixedAnim) {
+    animHoldTimer = setTimeout(() => showAnim('idle', 0), holdMs)
+  }
+}
+
+function renderAnimLoop(ts) {
+  if (cfg.mode !== 'dynamic') { animRaf = null; return }
+  const spec = SPRITES[curAnim] || SPRITES.idle
+  const img = getSpriteImg(curAnim)
+  if (img.complete && img.naturalWidth > 0) {
+    if (ts - animLastTs >= 1000 / spec.fps) {
+      animLastTs = ts
+      const col = animFrame % spec.cols
+      const row = Math.floor(animFrame / spec.cols)
+      // 每帧 640x360，角色在中央 360x360，裁掉左右多余透明区让小人显得大而清晰
+      const sx = col * spec.fw + Math.round((spec.fw - spec.fh) / 2)
+      const sy = row * spec.fh
+      actx.clearRect(0, 0, 360, 360)
+      actx.drawImage(img, sx, sy, spec.fh, spec.fh, 0, 0, 360, 360)
+      animFrame = (animFrame + 1) % spec.frames
+    }
+  }
+  animRaf = requestAnimationFrame(renderAnimLoop)
+}
+
+function activeActor() { return cfg.mode === 'dynamic' ? animCanvas : charEl }
+
+// ---------- 正比立绘动作 ----------
+function pickFrom(list) { return list && list.length ? list[Math.floor(Math.random() * list.length)] : null }
+function idlePose() { return pickFrom(posesCfg.auto.idle) || 'pose_standing' }
+function showPose(id, holdMs = 0) {
+  if (!id) return
+  clearTimeout(poseTimer); poseTimer = null
+  if (curPose !== id) {
+    curPose = id
+    mask = null
+    charEl.src = 'assets/poses/' + id + '.png'
+    window.neko.mask(id).then(m => { if (curPose === id) mask = m })
+  }
+  if (holdMs > 0 && !cfg.fixedPose) {
+    poseTimer = setTimeout(() => showPose(idlePose()), holdMs)
+  }
+}
+
+// ---------- 尺寸与模式 ----------
+function applyScaleAndMode() {
+  const h = Math.round(BASE_CHAR_H * cfg.scale)
+  if (cfg.mode === 'dynamic') {
+    charEl.classList.add('hidden')
+    animCanvas.classList.remove('hidden')
+    animCanvas.style.height = h + 'px'
+    animCanvas.style.width = h + 'px'
+    showAnim(cfg.fixedAnim || curAnim || 'idle', 0)
+    if (!animRaf) animRaf = requestAnimationFrame(renderAnimLoop)
+  } else {
+    animCanvas.classList.add('hidden')
+    charEl.classList.remove('hidden')
+    charEl.style.height = h + 'px'
+    charEl.style.width = 'auto'
+    showPose(cfg.fixedPose || curPose || idlePose(), 0)
+  }
+  placeBubble()
+}
+function placeBubble() {
+  const h = $('#stage').offsetHeight
+  bubble.style.bottom = (h + 6) + 'px'
+}
+charEl.addEventListener('load', placeBubble)
+
+// ---------- 语音 ----------
+function play(file) {
+  if (!cfg.sound || !file) return
+  if (curAudio) { try { curAudio.pause(); curAudio.currentTime = 0 } catch (e) {} }
+  const a = new Audio('assets/' + file)
+  a.volume = cfg.volume
+  curAudio = a
+  a.play().catch(() => {})
+}
+
+// ---------- 气泡 ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+function say(text, seconds = 4.5, voice) {
+  bubble.innerHTML = `<span class="sparkle">✦</span>${esc(text)}`
+  placeBubble()
+  bubble.classList.add('show')
+  clearTimeout(hideTimer)
+  if (seconds > 0) hideTimer = setTimeout(() => bubble.classList.remove('show'), seconds * 1000)
+  if (voice) play(voice)
+}
+
+function pickLine(filterTag) {
+  const pool = filterTag ? lines.filter(l => l.tag === filterTag) : lines
+  const arr = pool.length ? pool : lines
+  if (!arr.length) return { text: '喵～我在呢！', pose: 'pose_standing', anim: 'happy' }
+  const total = arr.reduce((a, l) => a + (l.weight || 1), 0)
+  for (let tries = 0; tries < 6; tries++) {
+    let r = Math.random() * total
+    for (let i = 0; i < arr.length; i++) {
+      r -= arr[i].weight || 1
+      if (r <= 0) {
+        const globalIdx = lines.indexOf(arr[i])
+        if (globalIdx !== lastIdx || arr.length === 1) { lastIdx = globalIdx; return arr[i] }
+        break
+      }
+    }
+  }
+  const pick = arr[Math.floor(Math.random() * arr.length)]
+  lastIdx = lines.indexOf(pick)
+  return pick
+}
+
+// ---------- 交互 ----------
+function bounce() {
+  const el = activeActor()
+  el.classList.add('press')
+  setTimeout(() => el.classList.remove('press'), 140)
+}
+
+function poke() {
+  bounce()
+  const ln = pickLine()
+  say(ln.text, 4.8, ln.voice)
+  if (cfg.mode === 'dynamic') {
+    if (!cfg.fixedAnim) showAnim(ln.anim || 'happy', 4200)
+  } else {
+    if (!cfg.fixedPose) showPose(ln.pose || pickFrom(posesCfg.auto.poke), 3200)
+  }
+}
+
+function pet() {
+  bounce()
+  const ln = pickLine('pet')
+  say(ln.text, 4.8, ln.voice)
+  if (cfg.mode === 'dynamic') {
+    if (!cfg.fixedAnim) showAnim('happy', 4500)
+  } else {
+    if (!cfg.fixedPose) showPose(ln.pose || 'pose_relieved', 3600)
+  }
+}
+
+function setupIdleChatter() {
+  clearInterval(idleTimer)
+  if (!cfg.idleChatter) return
+  idleTimer = setInterval(() => {
+    if (!bubble.classList.contains('show') && !drag) poke()
+  }, 45 * 1000)
+}
+
+// ---------- 透明区域点穿 ----------
+let mask = null
+function overActor(x, y) {
+  const el = activeActor()
+  const r = el.getBoundingClientRect()
+  if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return false
+  if (cfg.mode === 'dynamic') {
+    // 直接读取 canvas 当前像素 alpha 判断是否点在猫耳小人身上
+    const px = Math.floor((x - r.left) / r.width * 360)
+    const py = Math.floor((y - r.top) / r.height * 360)
+    try { return actx.getImageData(px, py, 1, 1).data[3] > 28 } catch (e) { return true }
+  }
+  if (!mask) return true
+  const px = Math.floor((x - r.left) / r.width * mask.w)
+  const py = Math.floor((y - r.top) / r.height * mask.h)
+  return mask.data[py * mask.w + px] === 1
+}
+
+let ignoring = true
+let drag = null
+function updateIgnore(x, y) {
+  if (drag) return
+  const el = document.elementFromPoint(x, y)
+  const solid = (el && bubble.classList.contains('show') && bubble.contains(el)) || overActor(x, y)
+  if (solid === ignoring) { ignoring = !solid; window.neko.setIgnore(ignoring) }
+}
+document.addEventListener('mousemove', e => updateIgnore(e.clientX, e.clientY))
+document.addEventListener('mouseleave', () => { if (!drag && !ignoring) { ignoring = true; window.neko.setIgnore(true) } })
+
+// ---------- 拖动 / 单击戳一下 / 双击摸摸头 ----------
+for (const el of [charEl, animCanvas]) {
+  el.addEventListener('pointerdown', async e => {
+    if (e.button !== 0) return
+    el.setPointerCapture(e.pointerId)
+    drag = { sx: e.screenX, sy: e.screenY, moved: false, pos: null }
+    drag.pos = await window.neko.getPos()
+  })
+  el.addEventListener('pointermove', e => {
+    if (!drag || !drag.pos) return
+    const dx = e.screenX - drag.sx, dy = e.screenY - drag.sy
+    if (!drag.moved && Math.hypot(dx, dy) > 4) {
+      drag.moved = true
+      el.classList.add('dragging')
+      if (cfg.mode === 'dynamic') { if (!cfg.fixedAnim) showAnim('drag', 0) }
+      else { if (!cfg.fixedPose) showPose('pose_shocked', 0) }
+    }
+    if (drag.moved) window.neko.moveTo(drag.pos[0] + dx, drag.pos[1] + dy)
+  })
+  el.addEventListener('pointerup', e => {
+    if (!drag) return
+    const moved = drag.moved
+    drag = null
+    el.classList.remove('dragging')
+    if (moved) {
+      window.neko.moveEnd()
+      if (cfg.mode === 'dynamic') { if (!cfg.fixedAnim) showAnim('idle', 0) }
+      else { if (!cfg.fixedPose) showPose(idlePose(), 0) }
+    } else {
+      onClick()
+    }
+    updateIgnore(e.clientX, e.clientY)
+  })
+}
+
+let clickTimer = null
+function onClick() {
+  if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; pet(); return }
+  clickTimer = setTimeout(() => { clickTimer = null; poke() }, 250)
+}
+
+bubble.addEventListener('click', () => bubble.classList.remove('show'))
+document.addEventListener('contextmenu', e => { e.preventDefault(); window.neko.menu() })
+
+// ---------- 主进程消息 ----------
+window.neko.on('config', c => {
+  const oldFixedP = cfg.fixedPose, oldFixedA = cfg.fixedAnim
+  cfg = c
+  applyScaleAndMode()
+  setupIdleChatter()
+  if (c.mode === 'portrait') {
+    if (c.fixedPose) showPose(c.fixedPose, 0)
+    else if (oldFixedP && !c.fixedPose) showPose(idlePose(), 0)
+  } else {
+    if (c.fixedAnim) showAnim(c.fixedAnim, 0)
+    else if (oldFixedA && !c.fixedAnim) showAnim('idle', 0)
+  }
+})
+window.neko.on('poke', poke)
+window.neko.on('pet', pet)
+window.neko.on('bye', () => {
+  say('拜拜喵～打完游戏记得再叫我出来玩！', 0, 'voice/bye.mp3')
+  if (cfg.mode === 'dynamic') showAnim('happy', 0)
+  else showPose('pose_standing', 0)
+})
+window.neko.on('reload-lines', async () => {
+  posesCfg = await window.neko.poses()
+  lines = await window.neko.lines()
+  say('新台词加载好啦喵～', 3, 'voice/reload.mp3')
+})
+
+;(async () => {
+  posesCfg = await window.neko.poses()
+  lines = await window.neko.lines()
+  applyScaleAndMode()
+  setTimeout(() => say('哈基米上线啦喵！点我或者双击摸摸头都可以哦～', 4, 'voice/hello.mp3'), 350)
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "poses": [
+    { "id": "pose_standing", "name": "全身站姿（默认）" },
+    { "id": "pose_relieved", "name": "害羞擦汗" },
+    { "id": "pose_bust", "name": "歪头困惑" },
+    { "id": "pose_shocked", "name": "惊恐抱头" }
+  ],
+  "auto": {
+    "idle": ["pose_standing"],
+    "poke": ["pose_standing", "pose_bust", "pose_relieved", "pose_shocked"],
+    "pet": ["pose_relieved", "pose_standing"],
+    "drag": ["pose_shocked"],
+    "bye": ["pose_standing"]
+  }
+}
